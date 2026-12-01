@@ -5,7 +5,7 @@ Run it to build a trajectory from a saved path and export ALL values to JSON:
     python3 bspline_traj.py <file>.json --dts 1.5 1.5 --degree 5 --dt 0.005
     python3 bspline_traj.py <file>.json --dts 1.5 1.5 --out my_traj.json
   --dts:    one duration in seconds per segment (number of waypoints - 1).
-  --degree: spline degree (default 4).
+  --degree: spline degree (default 5).
   --dt:     sampling step of the exported grid in seconds (default 0.002).
   --out:    output file (default: src/trajectories/<path name>_deg<degree>.json).
 """

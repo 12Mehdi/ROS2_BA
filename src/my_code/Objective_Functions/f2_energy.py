@@ -6,11 +6,15 @@ computed at every sample with the recursive Newton-Euler algorithm (RNEA).
 Input `s` is the dict returned by bspline_traj.sample() / load_trajectory():
   s["t"], s["q"], s["qd"], s["qdd"]   (time and joint position/velocity/acceleration)
 
-Two levels: joint_torques() = joint side (tau above); motor_torques() = full
-model with gears, rotor inertia and friction (motor side).
+energy_cost() turns the joint torque into energy (efficiency model, Liu et al. 2018):
+  P_mech = tau * qd               (joint side; the gear ratio cancels: (tau/u_G) * (u_G*qd))
+  E      = integral of  P_supply / mu  dt,   P_supply = positive part of P_mech
+Optional extras (all joint side, default 0 = not known yet): friction and rotor inertia.
 """
 
 import numpy as np
+
+_integrate = getattr(np, "trapezoid", None) or np.trapz  # numpy < 2 compatibility
 
 
 class Robot:
@@ -34,22 +38,45 @@ def joint_torques(robot, s):
     return tau
 
 
-def motor_torques(robot, s, gear, Jzz, fric_coulomb=None, fric_viscous=None):
-    """Full model, motor side, shape (N, 6) [N m]:
+def energy_cost(
+    robot,
+    s,
+    mu=0.85,
+    kind="bus",
+    fric_coulomb=None,
+    fric_viscous=None,
+    J_reflected=None,
+):
+    """Motor energy [J] = integral of P_supply / mu dt  (efficiency model).
 
-      tau_M = diag(1/u_G) (M(q) qdd + c(q,qd) + g(q)) + h(q,qd) + diag(u_G J_zz) qdd
+    tau = M qdd + c + g                       (RNEA, joint side)
+        + Fc*sign(qd) + Fv*qd                 (friction, joint side, optional)
+        + J_reflected * qdd                   (rotor inertia seen at the joint, optional)
+    P_mech,i = tau_i * qd_i
 
-    gear          u_G   (6,) gear ratios (motor turns per joint turn)   -> from manufacturer
-    Jzz           J_zz  (6,) rotor inertia about its axis [kg m^2]      -> from manufacturer
-    fric_coulomb  Fc    (6,) motor-side Coulomb friction torque [N m]   (default 0)
-    fric_viscous  Fv    (6,) motor-side viscous friction [N m s/rad of joint speed] (default 0)
-    h(q, qd) = Fc * sign(qd) + Fv * qd   (simple friction model; replace if the
-    manufacturer gives a better one).
-    u_G and J_zz have no defaults on purpose: they are not in the URDF.
+    mu    motor efficiency (one constant; 0.83 ... 0.92 typical, an assumption - not Fairino data)
+    kind  how braking (negative power) is treated. The brake resistor burns it, nothing is returned:
+          "bus"       max( sum_j P_j , 0 )   joints share one DC bus: braking of one joint feeds the others
+          "positive"  sum_j max( P_j , 0 )   no sharing: every joint's braking energy is lost
+          "abs"       sum_j |P_j|            braking counted as cost (upper bound; not physical here)
+    fric_coulomb, fric_viscous   Fc [N m], Fv [N m s/rad]  (6,) joint side, default 0
+    J_reflected   u_G^2 * J_zz [kg m^2] (6,) rotor inertia reflected to the joint, default 0.
+                  With u_G = 100: J_reflected = 10000 * J_zz.
     """
-    u = np.asarray(gear, dtype=float)
-    J = np.asarray(Jzz, dtype=float)
-    fc = np.zeros(6) if fric_coulomb is None else np.asarray(fric_coulomb, dtype=float)
-    fv = np.zeros(6) if fric_viscous is None else np.asarray(fric_viscous, dtype=float)
-    h = fc * np.sign(s["qd"]) + fv * s["qd"]
-    return joint_torques(robot, s) / u + h + (u * J) * s["qdd"]
+    tau = joint_torques(robot, s)
+    if fric_coulomb is not None:
+        tau = tau + np.asarray(fric_coulomb, dtype=float) * np.sign(s["qd"])
+    if fric_viscous is not None:
+        tau = tau + np.asarray(fric_viscous, dtype=float) * s["qd"]
+    if J_reflected is not None:
+        tau = tau + np.asarray(J_reflected, dtype=float) * s["qdd"]
+    p = tau * s["qd"]  # mechanical power per joint [W]
+    if kind == "bus":
+        pw = np.clip(p.sum(axis=1), 0.0, None)
+    elif kind == "positive":
+        pw = np.clip(p, 0.0, None).sum(axis=1)
+    elif kind == "abs":
+        pw = np.abs(p).sum(axis=1)
+    else:
+        raise ValueError(f"unknown kind: {kind}")
+    return float(_integrate(pw / mu, s["t"]))

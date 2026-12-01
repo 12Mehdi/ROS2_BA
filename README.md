@@ -5,18 +5,19 @@ Dependencies installation for new machines:
     rosdep update --rosdistro=$ROS_DISTRO
     sudo apt-get update
     rosdep install --from-paths src --ignore-src -r -y
+    sudo apt install ros-jazzy-pinocchio
 
 Add all subfolders to Python import:
     nano ~/.bashrc
 
-    #Add this:
-    # Python: make src and every folder directly inside it importable
-    for d in "$HOME/ROS2_BA/src"/*/; do
+    # Add this:
+    source /opt/ros/jazzy/setup.bash
+    for d in "$HOME/ROS2_BA/src/my_code"/*/; do
         d="${d%/}"
         case "$(basename "$d")" in __pycache__|.*) continue ;; esac
         export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$d"
     done
-    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$HOME/ROS2_BA/src"
+    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$HOME/ROS2_BA/src/my_code"
     
     source ~/.bashrc
 
@@ -51,3 +52,7 @@ Test time function:
 Test jerk function:
     cd src/my_code/Objective_Functions/
     python3 test_f3.py path<file>.json
+
+Test Energy function:
+    cd src/my_code/Objective_Functions/
+    python3 test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf path<file>.json
