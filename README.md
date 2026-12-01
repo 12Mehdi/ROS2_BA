@@ -18,6 +18,7 @@ Add all subfolders to Python import:
         export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$d"
     done
     export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$HOME/ROS2_BA/src/my_code"
+    export PYTHONPATH="$PYTHONPATH:$HOME/ROS2_BA/src"
     
     source ~/.bashrc
 
@@ -56,3 +57,11 @@ Test jerk function:
 Test Energy function:
     cd src/my_code/Objective_Functions/
     python3 test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf path<file>.json
+
+Check Constraints and find better timings:
+    cd src/my_code/Constraints/
+    python3 test_constraints.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
+
+Play the trajectory:
+    cd src/my_code
+    python3 play.py path<file>.json --gazebo
