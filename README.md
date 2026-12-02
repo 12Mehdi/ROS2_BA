@@ -23,54 +23,45 @@ Add all subfolders to Python import:
     source ~/.bashrc
 
 Launching simulation environement:
-    cd ROS2_BA/my_code
+    cd ROS2_BA
     ./run.sh
+    cd src/my_code/
 
 Adding obstacles:
-    cd scenes/
-    python3 scene_loader.py stage_...
+    python3 scenes/scene_loader.py stage_...
 
 OMPL planning:
-    cd OMPL_planning/
-    python3 plan_joint_space.py ...
+    python3 OMPL_planning/plan_joint_space.py ...
 
 Plotting OMPL planning:
-    cd OMPL_planning/
-    python3 plot_path.py path/<file>.json --deg
+    python3 OMPL_planning/plot_path.py path/<file>.json --deg
 
 Creating B-splines:
-    cd b_splines
-    python3 bspline_traj.py path/<file>.json --dts 1.5 1.5 ...
+    python3 b_splines/bspline_traj.py path/<file>.json --dts 1.5 1.5 ...
 
 Plotting B-splines:
-    cd b_splines
-    python3 plot_traj.py path<file>.json --deg
+    python3 b_splines/plot_traj.py path<file>.json --deg
 
 Test time function:
-    cd Objective_Functions/
-    python3 test_f1.py path<file>.json
+    python3 Objective_Functions/test_f1.py path<file>.json
 
 Test jerk function:
-    cd Objective_Functions/
-    python3 test_f3.py path<file>.json
+    python3 Objective_Functions/test_f3.py path<file>.json
 
 Test Energy function:
-    cd Objective_Functions/
-    python3 test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf path<file>.json
+    python3 Objective_Functions/test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf path<file>.json
 
 Check Constraints and find better timings:
-    cd Constraints/
-    python3 test_constraints.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
+    python3 Constraints/test_constraints.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
 
 Evaluate the trajectory with different timings:
-    cd Evaluation/
-    python3 test_evaluate.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
+    python3 Evaluation/test_evaluate.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
 
 Optimization: New Terminal
     python3 -m venv --system-site-packages ~/nsga_venv
     source ~/nsga_venv/bin/activate
     python -m pip install pymoo "numpy<2"
-    python ~/ROS2_BA/src/my_code/Optimization/run_nsga2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json --pop 20 --gen 20
+    python Optimization/run_nsga2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json --pop 20 --gen 20
 
 Play the trajectory:
     python3 play.py path<file>.json --gazebo
