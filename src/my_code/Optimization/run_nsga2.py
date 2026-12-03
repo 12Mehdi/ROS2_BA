@@ -32,6 +32,8 @@ from my_code.Objective_Functions.f2_energy import Robot
 from my_code.Constraints.constraints import NAMES, load_limits
 from my_code.Evaluation.evaluate import Evaluator
 
+import subprocess
+
 
 class TimingProblem(ElementwiseProblem):
     """Connects pymoo to evaluate.py."""
@@ -216,6 +218,7 @@ def main():
         axis=1
     )
     print(f"{on_edge.sum()} of {len(X)} solutions have an interval at --low or --high")
+    subprocess.Popen(["xdg-open", os.path.join(out, "pareto.png")])
 
 
 if __name__ == "__main__":

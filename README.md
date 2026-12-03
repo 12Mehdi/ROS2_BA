@@ -1,67 +1,105 @@
 # ROS2_BA
 
-Dependencies installation for new machines:
-    sudo apt install ros-jazzy-eigen-stl-containers
-    rosdep update --rosdistro=$ROS_DISTRO
-    sudo apt-get update
-    rosdep install --from-paths src --ignore-src -r -y
-    sudo apt install ros-jazzy-pinocchio
+### Dependencies installation for new machines
+```bash
+sudo apt install ros-jazzy-eigen-stl-containers
+rosdep update --rosdistro=$ROS_DISTRO
+sudo apt-get update
+rosdep install --from-paths src --ignore-src -r -y
+sudo apt install ros-jazzy-pinocchio
+```
 
-Add all subfolders to Python import:
-    nano ~/.bashrc
+### Add all subfolders to Python import
+Open `~/.bashrc`:
+```bash
+nano ~/.bashrc
+```
+and add:
+```bash
+source /opt/ros/jazzy/setup.bash
+for d in "$HOME/ROS2_BA/src/my_code"/*/; do
+    d="${d%/}"
+    case "$(basename "$d")" in __pycache__|.*) continue ;; esac
+    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$d"
+done
+export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$HOME/ROS2_BA/src/my_code"
+export PYTHONPATH="$PYTHONPATH:$HOME/ROS2_BA/src"
+traj_OMPL() { ls -t ~/ROS2_BA/src/my_code/OMPL_traj/*.json | head -1; }
+traj() { ls -t ~/ROS2_BA/src/my_code/b_splines_traj/*.json | head -1; }
+```
+Then reload it:
+```bash
+source ~/.bashrc
+```
 
-    # Add this:
-    source /opt/ros/jazzy/setup.bash
-    for d in "$HOME/ROS2_BA/src/my_code"/*/; do
-        d="${d%/}"
-        case "$(basename "$d")" in __pycache__|.*) continue ;; esac
-        export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$d"
-    done
-    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$HOME/ROS2_BA/src/my_code"
-    export PYTHONPATH="$PYTHONPATH:$HOME/ROS2_BA/src"
-    
-    source ~/.bashrc
+### Launching simulation environment
+```bash
+cd ROS2_BA
+./run.sh
+```
 
-Launching simulation environement:
-    cd ROS2_BA
-    ./run.sh
-    cd src/my_code/
+### Adding obstacles
+```bash
+python3 src/my_code/scenes/scene_loader.py stage_...
+```
 
-Adding obstacles:
-    python3 scenes/scene_loader.py stage_...
+### OMPL planning
+```bash
+python3 src/my_code/OMPL_planning/plan_joint_space.py ...
+```
 
-OMPL planning:
-    python3 OMPL_planning/plan_joint_space.py ...
+### Plotting OMPL planning
+```bash
+python3 src/my_code/OMPL_planning/plot_path.py "$(traj_OMPL)" --deg
+```
 
-Plotting OMPL planning:
-    python3 OMPL_planning/plot_path.py path/<file>.json --deg
+### Creating B-splines
+```bash
+python3 src/my_code/b_splines/bspline_traj.py "$(traj_OMPL)" --dts 1.5 1.5 ...
+```
 
-Creating B-splines:
-    python3 b_splines/bspline_traj.py path/<file>.json --dts 1.5 1.5 ...
+### Plotting B-splines
+```bash
+python3 src/my_code/b_splines/plot_traj.py "$(traj)" --deg
+```
 
-Plotting B-splines:
-    python3 b_splines/plot_traj.py path<file>.json --deg
+### Test objective functions
+* **Time:**
+  ```bash
+  python3 src/my_code/Objective_Functions/test_f1.py "$(traj)"
+  ```
+* **Energy:**
+  ```bash
+  python3 src/my_code/Objective_Functions/test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf "$(traj)"
+  ```
+* **Jerk:**
+  ```bash
+  python3 src/my_code/Objective_Functions/test_f3.py "$(traj)"
+  ```
 
-Test time function:
-    python3 Objective_Functions/test_f1.py path<file>.json
+### Check constraints and find better timings
+```bash
+python3 src/my_code/Constraints/test_constraints.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml "$(traj)"
+```
 
-Test jerk function:
-    python3 Objective_Functions/test_f3.py path<file>.json
+### Evaluate the trajectory with different timings
+```bash
+python3 src/my_code/Evaluation/test_evaluate.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml "$(traj)"
+```
 
-Test Energy function:
-    python3 Objective_Functions/test_f2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf path<file>.json
+### Optimization (New Terminal)
+* **Create Virtual Environement:**
+```bash
+python3 -m venv --system-site-packages ~/nsga_venv
+source ~/nsga_venv/bin/activate
+python -m pip install pymoo "numpy<2"
+```
+* **Run:**
+```bash
+python src/my_code/Optimization/run_nsga2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml "$(traj)" --pop 20 --gen 20
+```
 
-Check Constraints and find better timings:
-    python3 Constraints/test_constraints.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
-
-Evaluate the trajectory with different timings:
-    python3 Evaluation/test_evaluate.py   ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf   ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json
-
-Optimization: New Terminal
-    python3 -m venv --system-site-packages ~/nsga_venv
-    source ~/nsga_venv/bin/activate
-    python -m pip install pymoo "numpy<2"
-    python Optimization/run_nsga2.py ~/ROS2_BA/src/frcobot_ros2/fairino_description/urdf/fairino5_v6.urdf ~/ROS2_BA/src/frcobot_ros2/fairino5_v6_moveit2_config/config/joint_limits.yaml path<file>.json --pop 20 --gen 20
-
-Play the trajectory:
-    python3 play.py path<file>.json --gazebo
+### Play the trajectory
+```bash
+python3 src/my_code/play.py path/<file>.json --gazebo
+```

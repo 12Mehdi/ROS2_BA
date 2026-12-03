@@ -6,5 +6,5 @@ s = load_trajectory(sys.argv[1])  # exported trajectory (.json)
 dts = s["meta"]["dts"]  # segment durations = the decision variables
 
 print("segment durations:", dts)
-print("f1 =", time_cost(dts), "s")
+print("Time =", time_cost(dts), "s")
 print("check: last time stamp in the file =", s["t"][-1], "s")
