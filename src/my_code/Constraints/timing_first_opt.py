@@ -2,7 +2,6 @@
 acceleration limits.
 
 This finds a good STARTING timing. It is not guaranteed to be the fastest one.
-Torque, position and collisions are not used here: check them afterwards.
 """
 
 import numpy as np
@@ -37,5 +36,5 @@ def adjust_timings(waypoints, dts, limits, degree=5, iterations=100, step=0.5):
         safe = dts * k.max() * 1.001  # 0.1 % margin
         if best is None or safe.sum() < best.sum():
             best = safe
-        dts = dts * k**step  # step < 1: move carefully, neighbours change too
+        dts = dts * k**step
     return best

@@ -3,9 +3,6 @@
 Usage (start ./run.sh first):
     python3 play_trajectory.py <trajectory.json>            # RViz preview only
     python3 play_trajectory.py <trajectory.json> --gazebo   # move the SIMULATED robot
-
-SIMULATION ONLY. Never use --gazebo while connected to the real robot:
-these trajectories are not collision-checked.
 """
 
 import argparse
@@ -69,7 +66,6 @@ def preview(node, traj):
 
 def execute(node, traj):
     """Send the trajectory to the controller of the simulated robot."""
-    # Safety check: Gazebo publishes /clock. This is a help, not a guarantee.
     for _ in range(20):
         rclpy.spin_once(node, timeout_sec=0.1)
     if node.count_publishers("/clock") == 0:

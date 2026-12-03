@@ -1,9 +1,7 @@
 """Evaluate one candidate: segment durations -> 3 objectives + 24 constraints.
 
-    F = [f1 time [s], f2 energy [J], f3 integrated squared jerk [rad^2/s^5]]
-    G = 24 limit values, g <= 0 -> kept (order: constraints.NAMES)
-
-Collisions are NOT checked here.
+F = [f1 time [s], f2 energy [J], f3 integrated squared jerk [rad^2/s^5]]
+G = 24 limit values, g <= 0 -> kept
 """
 
 from my_code.b_splines.bspline_traj import build_trajectory, sample

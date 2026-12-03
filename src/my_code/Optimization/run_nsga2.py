@@ -5,12 +5,7 @@ Usage:
     ... --pop 20 --gen 20          small test run
     ... --kind positive --seed 2   other energy variant / random start
 
-<trajectory.json> is a B-spline export. It supplies the waypoints, the degree
-and the starting time intervals.
-
 Each interval may vary between --low and --high times its starting value.
-
-The results are NOT collision-checked.
 """
 
 import argparse

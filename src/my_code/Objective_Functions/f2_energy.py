@@ -1,16 +1,4 @@
-"""f2 - Energy: joint torques from the dynamic model (Pinocchio, URDF).
-
-tau = M(q) qdd + c(q, qd) + g(q)    (full rigid-body model, includes gravity)
-computed at every sample with the recursive Newton-Euler algorithm (RNEA).
-
-Input `s` is the dict returned by bspline_traj.sample() / load_trajectory():
-  s["t"], s["q"], s["qd"], s["qdd"]   (time and joint position/velocity/acceleration)
-
-energy_cost() turns the joint torque into energy (efficiency model, Liu et al. 2018):
-  P_mech = tau * qd               (joint side; the gear ratio cancels: (tau/u_G) * (u_G*qd))
-  E      = integral of  P_supply / mu  dt,   P_supply = positive part of P_mech
-Optional extras (all joint side, default 0 = not known yet): friction and rotor inertia.
-"""
+"""f2 - Energy: joint torques from the dynamic model"""
 
 import numpy as np
 
@@ -54,7 +42,7 @@ def energy_cost(
         + J_reflected * qdd                   (rotor inertia seen at the joint, optional)
     P_mech,i = tau_i * qd_i
 
-    mu    motor efficiency (one constant; 0.83 ... 0.92 typical, an assumption - not Fairino data)
+    mu    motor efficiency (one constant; 0.83 ... 0.92 typical, an assumption)
     kind  how braking (negative power) is treated. The brake resistor burns it, nothing is returned:
           "bus"       max( sum_j P_j , 0 )   joints share one DC bus: braking of one joint feeds the others
           "positive"  sum_j max( P_j , 0 )   no sharing: every joint's braking energy is lost

@@ -5,11 +5,7 @@ Usage:
     python3 plot_path.py paths/<file>.json --index    # x-axis = waypoint number
     python3 plot_path.py paths/<file>.json --deg      # angles in degrees
 
-Saves a PNG next to the JSON file and opens a window (if a display exists).
-
-There is no time axis yet: the raw path has no timing. The x-axis is either
-the waypoint number or the joint-space path length s (sum of straight-line
-distances between waypoints, in rad), which shows how long each segment is.
+Saves a PNG next to the JSON file and opens a window.
 """
 
 import argparse

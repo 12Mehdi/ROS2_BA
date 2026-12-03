@@ -2,8 +2,6 @@
 
 Add a new pose by adding a line to GOALS:
     "name": [j1, j2, j3, j4, j5, j6],
-
-Values are in RADIANS. If degrees are preferred, wrap them in deg(...):
     "name": deg([45, -90, 90, 0, 90, 0]),
 """
 

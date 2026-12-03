@@ -8,7 +8,7 @@ Usage:
 Plots position (with the waypoints), velocity, acceleration and jerk:
 one row per joint, one column per quantity. Saves a PNG in b_splines_traj/,
 named after the JSON file, so plots of different trajectories do not overwrite
-each other. No ROS needed: everything is read from the exported JSON.
+each other.
 """
 
 import argparse

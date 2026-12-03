@@ -62,14 +62,12 @@ def plan_waypoints(
     r.pipeline_id = "ompl_raw"
     r.max_velocity_scaling_factor = 1.0
     r.max_acceleration_scaling_factor = 1.0
-    r.planner_id = planner_id  # "" = default planner
+    r.planner_id = planner_id
     r.group_name = group
     r.allowed_planning_time = planning_time
     r.num_planning_attempts = 10
     r.start_state.joint_state.name = joint_names
     r.start_state.joint_state.position = list(start)
-
-    # Workspace box (only affects mobile bases; set to silence the warning)
     ws = r.workspace_parameters
     ws.header.frame_id = "base_link"
     ws.min_corner.x = ws.min_corner.y = ws.min_corner.z = -4.0
@@ -106,9 +104,6 @@ def print_available_goals():
 
 
 if __name__ == "__main__":
-    # Usage:
-    #   python3 plan_joint_space.py pick              -> current pose to "pick"
-    #   python3 plan_joint_space.py pick place home   -> chain of goals
     names = sys.argv[1:]
 
     if not names:

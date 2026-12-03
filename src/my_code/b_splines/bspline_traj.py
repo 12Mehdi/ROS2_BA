@@ -34,7 +34,7 @@ def knot_times(dts):
 
 
 def knot_vector(t, degree):
-    """Clamped knot vector for waypoint times t (see module docstring)."""
+    """Clamped knot vector for waypoint times t"""
     if degree % 2 == 1:
         interior = t[1:-1]  # at the interior waypoints
     else:
@@ -143,7 +143,7 @@ def load_trajectory(file):
 def main():
     from my_code.OMPL_planning.path_io import (
         load_path,
-    )  # needs ROS; only used when run as a script
+    )
 
     parser = argparse.ArgumentParser()
     parser.add_argument("file", help="saved path (.json)")
