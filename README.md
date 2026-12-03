@@ -1,4 +1,4 @@
-# ROS2_BA
+# Full Guide
 
 ### Dependencies installation for new machines
 ```bash
